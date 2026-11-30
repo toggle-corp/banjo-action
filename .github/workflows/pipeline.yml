@@ -504,11 +504,19 @@ jobs:
           HELM_CHART=$(helm show chart "$PACKAGE_FILE" | grep '^name:' | awk '{print $2}')
           HELM_TARGET_REVISION=$(helm show chart "$PACKAGE_FILE" | grep '^version:' | awk '{print $2}')
 
+          PUSH_LOG=$(mktemp)
+          if ! helm push "$PACKAGE_FILE" "$OCI_REPO" >"$PUSH_LOG" 2>&1; then
+            cat "$PUSH_LOG"
+            echo "::error::helm push failed for $HELM_CHART:$HELM_TARGET_REVISION"
+            exit 1
+          fi
+          cat "$PUSH_LOG"
+
           {
             echo "# Helm Chart"
             echo ""
             echo '```yaml'
-            helm push "$PACKAGE_FILE" "$OCI_REPO" 2>&1
+            cat "$PUSH_LOG"
             echo '```'
 
             echo "> [!IMPORTANT]"
@@ -594,6 +602,12 @@ jobs:
 
             echo "${{ steps.git-cliff.outputs.content }}"
           } > "$EXTENDED_CHANGELOG"
+
+          # --no-exec skips the cliff.toml postprocessors that fill these placeholders
+          sed -i \
+            -e "s|<REPO_PLATFORM_URL>|${GITHUB_SERVER_URL}|g" \
+            -e "s|<REPO>|${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}|g" \
+            "$EXTENDED_CHANGELOG"
 
           echo "extended_changelog_path=${EXTENDED_CHANGELOG}" >> "$GITHUB_OUTPUT"
 
