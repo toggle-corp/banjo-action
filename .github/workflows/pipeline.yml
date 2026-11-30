@@ -9,6 +9,11 @@ on:
         type: string
         description: "Submodule checkout mode passed to actions/checkout ('true', 'recursive' or 'false'). Use 'recursive' when a submodule has submodules of its own."
         default: "true"
+      # Job: Commit lint
+      commit_lint__run_conventional_check:
+        type: boolean
+        description: "Check PR commit messages with commitizen (cz check), through the run_conventional_check input of toggle-corp/commit-lint. Uses the project's commitizen config (pyproject.toml [tool.commitizen], .cz.toml, cz.toml, .cz.json, ...) when present, else the Conventional Commits defaults. Only built-in commitizen rules (e.g. cz_conventional_commits, cz_customize) are supported; third-party cz plugins are not installed."
+        default: true
       # Job: Pre-commit
       pre_commit__apt_packages:
         type: string
@@ -127,7 +132,9 @@ jobs:
     if: ${{ github.event_name == 'pull_request' }}
     steps:
     - uses: actions/checkout@main
-    - uses: toggle-corp/commit-lint@main
+    - uses: toggle-corp/commit-lint@v2.1.0
+      with:
+        run_conventional_check: ${{ inputs.commit_lint__run_conventional_check }}
 
   pre_commit_checks:
     name: Pre-Commit checks
