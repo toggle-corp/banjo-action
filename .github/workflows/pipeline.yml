@@ -132,7 +132,7 @@ jobs:
     if: ${{ github.event_name == 'pull_request' }}
     steps:
     - uses: actions/checkout@main
-    - uses: toggle-corp/commit-lint@v2.1.0
+    - uses: toggle-corp/commit-lint@feat/conventional-check
       with:
         run_conventional_check: ${{ inputs.commit_lint__run_conventional_check }}
 
