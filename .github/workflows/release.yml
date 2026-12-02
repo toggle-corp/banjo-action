@@ -50,11 +50,6 @@ jobs:
         with:
           config: fugit/configs/cliff.toml
           args: -vv --latest --github-repo ${{ github.repository }} --strip all
-        env:
-          GIT_CLIFF__REMOTE__GITHUB__OWNER: ${{ github.repository_owner }}
-          GIT_CLIFF__REMOTE__GITHUB__REPO: ${{ github.event.repository.name }}
-          FUGIT_REMOTE_BASE_URL: https://github.com/${{ github.repository }}
-          FUGIT_REMOTE_PLATFORM_URL: https://github.com
 
       - name: Create Github Release
         uses: softprops/action-gh-release@v2
