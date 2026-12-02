@@ -569,17 +569,13 @@ jobs:
         with:
           tool: typos
 
+      # NOTE: Requires the caller repo to pin fugit v0.3.3 or later (fugit/configs/cliff.toml)
       - name: Generate a changelog
         uses: orhun/git-cliff-action@v4
         id: git-cliff
         with:
           config: fugit/configs/cliff.toml
           args: -vv --latest --github-repo ${{ github.repository }} --strip all
-        env:
-          GIT_CLIFF__REMOTE__GITHUB__OWNER: ${{ github.repository_owner }}
-          GIT_CLIFF__REMOTE__GITHUB__REPO: ${{ github.event.repository.name }}
-          FUGIT_REMOTE_BASE_URL: https://github.com/${{ github.repository }}
-          FUGIT_REMOTE_PLATFORM_URL: https://github.com
 
       - name: Changelog content pre-processing
         id: changelog-pre-process
