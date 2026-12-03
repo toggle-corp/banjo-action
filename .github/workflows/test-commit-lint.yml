@@ -1,0 +1,14 @@
+# Throwaway: runs the pipeline from this branch to test commit_lint__run_conventional_check.
+name: Test commit-lint
+
+on: [pull_request]
+
+jobs:
+  _:
+    uses: ./.github/workflows/pipeline.yml
+    with:
+      commit_lint__run_conventional_check: true
+      docker__wait_cmd: "echo ok"
+      docker__migration_dummy_test: "none"
+      docker__compose_test_cmd: "echo ok"
+      helm__chart_directory: "."
