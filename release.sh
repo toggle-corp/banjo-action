@@ -11,11 +11,11 @@ function release_custom_hook {
 export -f release_custom_hook
 export START_COMMIT=8e193ed343a53166dd0a54511ea3cd0ea07fec96
 export RELEASE_CUSTOM_HOOK=release_custom_hook
-export REPO_NAME=toggle-corp/toggle-django-action
+export REPO_NAME=toggle-corp/banjo-action
 export DEFAULT_BRANCH=main
 
 export GIT_CLIFF__REMOTE__GITHUB__OWNER=toggle-corp
-export GIT_CLIFF__REMOTE__GITHUB__REPO=toggle-django-action
+export GIT_CLIFF__REMOTE__GITHUB__REPO=banjo-action
 
 # Forward the argument - used for pre-fill version
 "$SCRIPT_DIR/fugit/scripts/release.sh" "${@:-}"

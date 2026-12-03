@@ -39,15 +39,17 @@ jobs:
           echo "::notice::Release version: ${RELEASE_VERSION}"
           echo "::notice::Is prerelease: ${IS_PRERELEASE}"
 
+      - name: Install typos
+        uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a  # v2.90.12
+        with:
+          tool: typos
+
       - name: Generate a changelog
         uses: orhun/git-cliff-action@main
         id: git-cliff
         with:
           config: fugit/configs/cliff.toml
-          args: -vv --latest --no-exec --github-repo ${{ github.repository }} --strip all
-        env:
-          GIT_CLIFF__REMOTE__GITHUB__OWNER: toggle-corp
-          GIT_CLIFF__REMOTE__GITHUB__REPO: toggle-django-action
+          args: -vv --latest --github-repo ${{ github.repository }} --strip all
 
       - name: Create Github Release
         uses: softprops/action-gh-release@v2
