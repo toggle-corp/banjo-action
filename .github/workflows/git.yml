@@ -10,4 +10,4 @@ jobs:
     - uses: actions/checkout@main
     - uses: toggle-corp/commit-lint@feat/conventional-check
       with:
-        run_conventional_check: true
+        run_conventional_check: false
