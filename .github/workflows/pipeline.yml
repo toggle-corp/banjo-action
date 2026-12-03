@@ -504,11 +504,43 @@ jobs:
           HELM_CHART=$(helm show chart "$PACKAGE_FILE" | grep '^name:' | awk '{print $2}')
           HELM_TARGET_REVISION=$(helm show chart "$PACKAGE_FILE" | grep '^version:' | awk '{print $2}')
 
+          # helm push output goes to both the job log and the step summary.
+          PUSH_LOG="$(mktemp -p "$RUNNER_TEMP")"
+          PUSH_STATUS=0
+          helm push "$PACKAGE_FILE" "$OCI_REPO" >"$PUSH_LOG" 2>&1 || PUSH_STATUS=$?
+
+          # Prints helm output, adding a final newline when it has none.
+          print_push_log() {
+            cat "$PUSH_LOG"
+            if [ -n "$(tail -c 1 "$PUSH_LOG")" ]; then echo; fi
+          }
+
+          # Workflow commands are paused while helm output is printed, so its lines are never
+          # run as `::` commands.
+          STOP_TOKEN="$(openssl rand -hex 16)"
+          echo "::stop-commands::${STOP_TOKEN}"
+          print_push_log
+          echo "::${STOP_TOKEN}::"
+
+          if [ "$PUSH_STATUS" -ne 0 ]; then
+            # Workflow commands need %, CR and LF escaped to keep a multi-line message.
+            PUSH_ERROR="$(cat "$PUSH_LOG")"
+            PUSH_ERROR="${PUSH_ERROR//'%'/'%25'}"
+            PUSH_ERROR="${PUSH_ERROR//$'\r'/'%0D'}"
+            PUSH_ERROR="${PUSH_ERROR//$'\n'/'%0A'}"
+            echo "::error title=helm push failed (exit $PUSH_STATUS)::${PUSH_ERROR}"
+          fi
+
           {
             echo "# Helm Chart"
             echo ""
+            if [ "$PUSH_STATUS" -ne 0 ]; then
+              echo "> [!CAUTION]"
+              echo "> helm push failed (exit $PUSH_STATUS)"
+              echo ""
+            fi
             echo '```yaml'
-            helm push "$PACKAGE_FILE" "$OCI_REPO" 2>&1
+            print_push_log
             echo '```'
 
             echo "> [!IMPORTANT]"
@@ -517,6 +549,10 @@ jobs:
             echo "> Helm Target Revision: **$HELM_TARGET_REVISION**"
             echo "> Docker image: **$IMAGE**"
           } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$PUSH_STATUS" -ne 0 ]; then
+            exit "$PUSH_STATUS"
+          fi
 
           # Annotations
           echo "::notice::Helm Repo URL: $OCI_REPO"
