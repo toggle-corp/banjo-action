@@ -8,4 +8,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@main
-    - uses: toggle-corp/commit-lint@main
+    - uses: toggle-corp/commit-lint@v2.1.0
+      with:
+        run_conventional_check: true
